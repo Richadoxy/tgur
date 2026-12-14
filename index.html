@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>T-GUR · Tactile Grasp-to-Ulnar Reconfiguration for Sequential Manipulation</title>
+  <meta name="description" content="How can a robot pull a book off a shelf while holding a cube? Explore how T-GUR uses whole-hand touch to free the thumb and index finger.">
+  <meta name="theme-color" content="#f3f5f8">
+  <meta property="og:title" content="T-GUR · One hand, two objects">
+  <meta property="og:description" content="A robot hand shifts one object into its palm to make room for another. Watch the film and explore the recorded contact forces.">
+  <meta property="og:image" content="https://richadoxy.github.io/tgur/media/cover.jpg">
+  <meta property="og:url" content="https://richadoxy.github.io/tgur/">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="fonts/inter.css">
+  <link rel="stylesheet" href="site.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol viewBox="0 0 24 24" id="play"><path fill="currentColor" stroke="none" d="M6 4.5q0-2 1.7-1l13 7.6q1.5.9 0 1.8l-13 7.6q-1.7 1-1.7-1Z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="enter" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+  <symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h2c7 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4.8-3.5m4.4-5C16 7 17 6 19 6h2m-3-3 3 3-3 3"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v13m-5-5 5 5 5-5"/></symbol>
+</svg>
+<a href="#method" class="skip">Skip to method</a>
+<header id="topbar"><div class="nav-inner">
+  <a href="#home" class="wordmark" aria-label="T-GUR home">T-<span>GUR</span></a>
+  <nav id="nav" aria-label="Sections">
+    <a href="#home" aria-current="location">Overview</a><a href="#method">Method</a><a href="#explore">Explore</a><a href="#hardware">Real world</a><a href="#results">Results</a>
+  </nav>
+  <div class="right"><a class="pill small" href="tgur.pdf" target="_blank" rel="noopener">Paper <svg><use href="#enter"/></svg></a>
+    <button class="round hamburger" aria-controls="nav" aria-expanded="false" aria-label="Open navigation"><svg><use href="#menu"/></svg></button></div>
+</div></header>
+<main>
+<section id="home" class="hero">
+  <div class="shell hero-layout">
+    <div class="hero-copy">
+      <div class="partners"><img src="media/hkust-gz.png" width="566" height="108" alt="The Hong Kong University of Science and Technology (Guangzhou)"><span><img src="media/brainco.webp" width="490" height="166" alt="BrainCo"></span></div>
+      <h1>T-<span>GUR</span></h1>
+      <p class="subtitle">Tactile Grasp-to-Ulnar Reconfiguration <br>for Sequential Manipulation</p>
+      <ul class="authors" aria-label="Authors">
+       <li>Xiyue Dong<sup>1,2,*</sup></li><li>Ke Zhang<sup>1,2,*</sup></li><li>Jie Tan<sup>2</sup></li>
+       <li>Lixin Xu<sup>1,2</sup></li><li>Jiaju Yin<sup>1,2</sup></li><li>Renjing Xu<sup>1,†</sup></li>
+      </ul>
+      <div class="credits"><p><sup>1</sup> HKUST-GZ &nbsp; <sup>2</sup> BrainCo</p><p>* Equal contribution &nbsp; † Corresponding author</p></div>
+      <div class="actions"><a href="media/tgur-720.mp4" class="pill" id="film-open" aria-haspopup="dialog"><svg><use href="#play"/></svg> Watch film <small>1:48</small></a>
+        <span class="forthcoming">arXiv &amp; code <span>coming soon</span></span></div>
+    </div>
+    <figure class="hero-visual">
+      <div class="stage">
+        <video id="hero-video" muted playsinline preload="none" poster="media/grasp.webp" data-src="media/grasp.mp4" aria-label="A simulated hand shifts a gold block into its palm and frees the thumb and index finger"></video>
+      </div>
+      <figcaption class="hero-control">
+        <button id="hero-play" aria-label="Play grasp transition" class="round"><svg><use href="#play"/></svg></button>
+        <div class="hero-phases"><button data-hero="0">Grasp</button><button data-hero="3.45">Shift</button><button data-hero="6.7" aria-pressed="true">Free two fingers</button></div>
+      </figcaption>
+    </figure>
+  </div>
+  <a href="#method" class="scroll"><svg><use href="#arrow"/></svg> The method</a>
+</section>
+<section class="part white" id="method">
+  <div class="shell">
+    <div class="kicker">01 &nbsp; / &nbsp; Method</div>
+    <div class="intro"><h2>One hand. <br><span>Two objects.</span></h2>
+      <div class="lede"><p>How can a robot pull a book from a shelf while holding a cube? T-GUR moves the cube into the palm. The middle, ring and little fingers hold it there, freeing the thumb and index finger to pull the book.</p>
+        <button class="textbutton" id="abstract-open" aria-haspopup="dialog">Read abstract <svg><use href="#arrow"/></svg></button></div>
+    </div>
+    <div class="method-player">
+      <video id="method-video" data-src="media/method.mp4" poster="media/method.webp" controls muted playsinline preload="none" aria-label="A 36-second silent explanation of T-GUR"></video>
+      <div id="chapters" class="chapters" aria-label="Method video chapters">
+        <button data-at="0" aria-pressed="true"><time>00:00</time>Shift the grasp</button>
+        <button data-at="7.2"><time>00:07</time>Sense contact</button>
+        <button data-at="14.4"><time>00:14</time>Train the teacher</button>
+        <button data-at="21.6"><time>00:21</time>Distill a policy</button>
+        <button data-at="28.8"><time>00:28</time>Place the apple</button>
+      </div>
+    </div>
+    <div class="note-row"><p id="method-note">The ulnar side is the little-finger side of the hand. In an Ulnar Storage Grasp (USG), three fingers press the object into this part of the palm.</p>
+      <a href="media/method.mp4" class="inline" download="T-GUR-Method.mp4">Method video <svg><use href="#down"/></svg></a></div>
+  </div>
+</section>
+<section class="part" id="explore">
+  <div class="shell">
+    <div class="kicker">02 &nbsp; / &nbsp; Explore</div>
+    <div class="intro"><h2>Many ways <br>to <span>start.</span></h2>
+      <p class="lede">Which fingers hold the first object? Compare measured contact patterns for the same shape, or follow the forces through eight simulated replays.</p></div>
+    <div class="mode-switch" aria-label="Explore views">
+      <button aria-pressed="true" data-mode="atlas">Initial grasps <span>156</span></button>
+      <button aria-pressed="false" data-mode="motion">Motion &amp; forces <span>8</span></button>
+    </div>
+    <div id="atlas">
+      <div class="pinch-focus">
+        <div><video id="pinch-video" muted playsinline preload="none" poster="media/pinch.webp" data-src="media/pinch.mp4" aria-label="Orbit around a recorded thumb and index finger pinch"></video>
+          <button id="pinch-play" class="round" aria-label="Play the orbit"><svg><use href="#play"/></svg></button>
+        </div>
+        <div><div class="kicker">Initial contact &nbsp; / &nbsp; Simulation</div>
+          <h3>Thumb and index.<br>Both occupied.</h3>
+          <p>In a two-finger pinch, the thumb and index finger hold the object between them. To use those fingertips again, the hand needs to move the load elsewhere.</p>
+          <button class="textbutton" id="pinch-filter">See two-finger pinches <svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="flexbar" id="pinches">
+        <div class="range-filter"><select id="contact" aria-label="Required fingers in contact">
+          <option value="1">Thumb + index</option>
+          <option value="2">Thumb + middle</option>
+          <option value="3">Thumb + ring</option>
+          <option value="4">Thumb + little</option>
+          <option value="0">Any with thumb</option>
+          <option value="-1">All combinations</option>
+        </select>
+        <div id="filters" class="filters" aria-label="Number of fingers touching the object"><button data-count="0" aria-pressed="true">All</button><button data-count="2">2 fingers</button><button data-count="3">3 fingers</button><button data-count="4">4 fingers</button><button data-count="5">5 fingers</button></div></div>
+        <button class="inline" id="shuffle"><svg><use href="#mix"/></svg> Shuffle</button>
+      </div>
+      <div class="grasp-grid" id="grids"></div>
+      <div class="atlas-footer"><p id="catalog-count" aria-live="polite"></p><div class="arrows"><button class="round prev" aria-label="Previous grasps"><svg><use href="#arrow"/></svg></button><button class="round next" aria-label="Next grasps"><svg><use href="#arrow"/></svg></button></div></div>
+      <details><summary>Where do the starting grasps come from?</summary><p>A separate simulation study generated 72,978 verified starting states from 1,620 grasp templates across 180 objects. These 156 selected examples cover all 23 observed finger contact patterns. The selector requires both named fingers to touch the object. Choose two fingers to isolate their pinch, or include more fingers to compare grasps. Contact must exceed 0.03 N during verification. The count excludes the palm. The benchmark results below use the paper’s original evaluation sets.</p></details>
+    </div>
+    <div id="motion" hidden>
+      <div class="sim-layout">
+        <div><video id="sim" muted playsinline controls preload="none" poster="media/sim/01.webp" aria-label="Reconfiguration in simulation at half speed"></video></div>
+        <div class="sim-info"><div class="flexbar"><h3 id="sim-name">Block</h3><span class="mono">0.5× SPEED</span></div>
+          <p id="sim-stage" class="subtle"></p><div id="sim-bars"></div><p class="footnote">Peak simulated contact force at each control step, in newtons.</p>
+        </div>
+      </div>
+      <div id="objects" aria-label="Replay objects"></div>
+      <p class="footnote">Selected validation replays. The chart follows the recorded forces for the same object and frame.</p>
+    </div>
+  </div>
+</section>
+<section id="hardware" class="part night">
+  <div class="shell">
+    <div class="kicker">03 &nbsp; / &nbsp; Real world</div>
+    <div class="intro"><h2>Watch what <br><span>the hand feels.</span></h2>
+      <p class="lede">A vision-guided policy lifts the first object. A task-specific policy then takes over the Revo3 hand and Tianji arm. Compare the camera view with touch recorded during the same trial.</p></div>
+    <div class="mode-switch" id="demo-picker"><button data-task="book" aria-pressed="true">Book retrieval <span>46s</span></button><button data-task="apple" aria-pressed="false">Apple grasp <span>13s</span></button></div>
+    <div id="lab">
+      <div class="views">
+        <div><video id="cam" preload="none" muted playsinline poster="media/book-05.webp" aria-label="Real robot camera"></video>
+          <button id="cam-start" class="round" aria-label="Play real robot and touch together"><svg><use href="#play"/></svg></button></div>
+        <div class="touchview"><video id="touch" preload="none" muted playsinline poster="media/book-touch-05.webp" aria-label="Touch recorded on a reference hand"></video>
+          <div class="scale"><span>0</span><i></i><span>1.6 N</span></div></div>
+      </div>
+      <div class="controls"><button id="lab-play" class="round" aria-label="Play both views"><svg><use href="#play"/></svg></button>
+        <input id="seek" type="range" min="0" max="46" value="43.5" step="0.03333333" aria-label="Demo time">
+        <output id="clock">0:43 / 0:46</output>
+        <button id="speed" aria-label="Change playback speed">1×</button>
+      </div>
+      <div id="steps" aria-label="Jump to a demonstration phase"></div>
+      <div class="forces"><div><h3>Contact over time</h3><p>Sum of sensor readings</p></div>
+        <div id="graph" title="Select a point to seek both views"><canvas aria-label="Contact readings for the palm and fingers over time" role="img"></canvas><i></i></div><div id="readout"></div>
+      </div>
+    </div>
+    <div class="note-row"><p id="lab-note">The cube stays in the palm while the thumb and index finger pull the book from the shelf.</p>
+      <a href="media/book.mp4" id="download-demo" download class="inline">Camera video <svg><use href="#down"/></svg></a></div>
+    <details><summary>How to read the touch map</summary><p>Color shows individual sensor readings on an open reference hand. The map uses a nonlinear scale to make light contact visible. The traces sum readings by region. The two recordings use separate clocks and are aligned by action phase.</p></details>
+  </div>
+</section>
+<section class="part white" id="results">
+  <div class="shell">
+    <div class="kicker">04 &nbsp; / &nbsp; Simulation results</div>
+    <div class="intro"><h2>When does <br><span>touch help?</span></h2>
+      <p class="lede">The largest gain comes as the hand shifts support to the palm and frees the thumb and index finger. With touch, the drop rate before stable storage falls from 20.66% to 9.34%.</p></div>
+    <div class="mode-switch" id="metrics"><button data-result="task" aria-pressed="true">Complete task</button><button data-result="store">Stable storage</button><button data-result="hold">Reconfiguration only</button></div>
+    <div id="plot"></div>
+    <p id="explanation" class="footnote"></p>
+    <details><summary>See the full comparison</summary><div class="table-scroll">
+      <table><caption>Simulation success rates from Tables I and II</caption>
+        <thead><tr><th>Policy</th><th>Book<br>stable USG</th><th>Book<br>extracted</th><th>Apple<br>stable USG</th><th>Apple<br>placed in box</th><th>USG only<br>760 starts</th></tr></thead>
+        <tbody>
+          <tr><th>Full student</th><td>71.0%</td><td>60.0%</td><td>74.0%</td><td>50.5%</td><td>84.87%</td></tr>
+          <tr><th>Without touch</th><td>28.0%</td><td>21.0%</td><td>35.5%</td><td>4.5%</td><td>63.55%</td></tr>
+          <tr><th>Without shape prior</th><td>68.5%</td><td>53.0%</td><td>70.0%</td><td>41.0%</td><td>82.76%</td></tr>
+          <tr><th>Privileged teacher</th><td>75.5%</td><td>70.0%</td><td>78.0%</td><td>56.0%</td><td>86.32%</td></tr>
+        </tbody>
+      </table></div></details>
+  </div>
+</section>
+</main>
+<footer><div class="shell"><a href="#home" class="wordmark">T-<span>GUR</span></a><a href="tgur.pdf" target="_blank" rel="noopener">Read paper</a><a href="media/tgur.mp4" download="T-GUR-1080p.mp4">Download film</a><a href="#home">Back to top ↑</a></div></footer>
+<dialog id="abstract" aria-labelledby="abstract-title"><div class="dialog-head"><h3 id="abstract-title">Abstract</h3><button class="round close" aria-label="Close abstract"><svg><use href="#close"/></svg></button></div>
+  <article><p>Everyday tasks often call for a second grasp while the first object is still in hand. We define the Ulnar Storage Grasp (USG) as a configuration in which the middle, ring and little fingers hold the first object against the palm, leaving the thumb and index finger free.</p>
+    <p>T-GUR uses whole-hand touch to learn this transition from diverse initial grasps. We pretrain a teacher on 1,620 grasps across 180 objects and fine-tune it separately for book extraction and apple placement. For each task, a single student policy controls reconfiguration and the next action using RGB-D, touch, joint and action history, and a shape prior for the retained object.</p>
+    <p>In simulation, the reconfiguration-only student forms a stable USG on 645 of 760 held-out starts. In separate task evaluations, students trained with touch complete 60.0% of book extractions and 50.5% of apple placements, compared with 21.0% and 4.5% without touch. The hardware demonstrations show book retrieval and apple lifting while retaining the first object.</p>
+    <a class="inline" href="tgur.pdf" target="_blank" rel="noopener">Read the paper <svg><use href="#enter"/></svg></a></article>
+</dialog>
+<dialog id="project" class="night" aria-labelledby="film-title"><div class="dialog-head"><h3 id="film-title">T-GUR</h3><a class="inline" href="media/tgur.mp4" download="T-GUR-1080p.mp4">Download 1080p <svg><use href="#down"/></svg></a><button class="round close" aria-label="Close film"><svg><use href="#close"/></svg></button></div><video id="movie" controls playsinline preload="none" poster="media/cover.jpg"></video></dialog>
+<dialog id="detail" aria-labelledby="pose-name">
+  <div class="dialog-head"><h3 id="pose-name"></h3><button class="round close" aria-label="Close grasp"><svg><use href="#close"/></svg></button></div>
+  <img id="pose-image" alt="Grasp in simulation"><div id="pose-caption"></div><div class="flexbar"><button class="round prev" aria-label="Previous grasp"><svg><use href="#arrow"/></svg></button><span class="mono" id="pose-count"></span><button class="round next" aria-label="Next grasp"><svg><use href="#arrow"/></svg></button></div>
+</dialog>
+</body>
+</html>
