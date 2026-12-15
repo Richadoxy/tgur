@@ -101,13 +101,114 @@ chapters.forEach(b=>b.onclick=()=>{
   safePlay(method)
 })
 
-const pinch=$('#pinch-video'),pinchButton=$('#pinch-play')
-pinchButton.onclick=pinch.onclick=()=>{
-  connect(pinch)
-  if(pinch.paused)safePlay(pinch)
-  else pinch.pause()
+// Both players show one 60 Hz physics sample per 30 fps video frame.
+function transferPlayer(video, prefix, readFrame){
+  const box=video.parentElement
+  box.append($('#transfer-ui').content.cloneNode(true))
+  const control=$('.transfer-toggle',box), slider=$('input',box)
+  const speed=$('.transfer-speed',box), error=$('.playback-error',box)
+  const ends=$$('[data-seek]',box)
+  control.id=prefix+'-play'
+  let requested=null, loop=0, rate=1
+  function display(time=video.currentTime){
+    const ratio=requested??(video.duration?time/video.duration:0)
+    slider.value=Math.round(1000*ratio)
+    slider.style.setProperty('--progress',(100*ratio)+'%')
+    slider.setAttribute('aria-valuetext',ratio===0?'Initial grasp':ratio>=.999?'USG':Math.round(ratio*100)+'%')
+    ends[0].classList.toggle('at-point',ratio<.01)
+    ends[1].classList.toggle('at-point',ratio>.99)
+    if(readFrame)readFrame(Math.floor(time*30+.0001))
+  }
+  function update(){
+    const done=video.ended||video.paused&&+slider.value===1000
+    const label=done?'Replay':video.paused?'Play':'Pause'
+    icon(control,label.toLowerCase(),label+' grasp to USG')
+    $('span',control).textContent=label
+  }
+  // Track the decoded frame, including when playback is slower than real time.
+  const frameSync=!!video.requestVideoFrameCallback
+  function cancelLoop(){
+    if(!loop)return
+    if(frameSync)video.cancelVideoFrameCallback(loop)
+    else cancelAnimationFrame(loop)
+    loop=0
+  }
+  function animate(_now,frame){
+    display(frame?.mediaTime)
+    if(!video.paused)loop=frameSync ? video.requestVideoFrameCallback(animate) : requestAnimationFrame(animate)
+  }
+  function start(){
+    if(!video.paused){video.pause();return}
+    error.hidden=true
+    if(video.error)video.load()
+    connect(video)
+    if(video.ended||+slider.value===1000){requested=null;video.currentTime=0}
+    video.playbackRate=rate
+    safePlay(video)
+  }
+  function seek(fraction){
+    video.pause()
+    connect(video)
+    if(video.readyState<1){
+      if(requested===null)video.load()
+      requested=fraction
+    }else{
+      requested=null
+      video.currentTime=fraction*video.duration
+    }
+    display()
+    update()
+  }
+  video.onloadedmetadata=()=>{
+    if(requested!==null)seek(requested)
+    video.playbackRate=rate
+  }
+  video.onplay=()=>{
+    cancelLoop()
+    animate()
+    update()
+  }
+  video.onpause=video.onended=()=>{cancelLoop();display();update()}
+  video.onseeked=()=>{display();update()}
+  video.onerror=()=>{if(video.hasAttribute('src'))error.hidden=false}
+  control.onclick=video.onclick=start
+  slider.oninput=()=>seek(+slider.value/1000)
+  ends.forEach(b=>b.onclick=()=>seek(+b.dataset.seek))
+  speed.onclick=()=>{
+    rate=rate===1 ? 2 : rate===2 ? 0.5 : 1
+    video.playbackRate=rate
+    speed.textContent=rate*.5+'×'
+  }
+  display()
+  update()
+  return {
+    reset(){
+      cancelLoop()
+      video.pause()
+      requested=null
+      video.removeAttribute('src')
+      video.load()
+      error.hidden=true
+      display()
+      update()
+    },
+    start
+  }
 }
-pinch.onplay=pinch.onpause=()=>icon(pinchButton,pinch.paused?'play':'pause',pinch.paused?'Play the orbit':'Pause the orbit')
+const pinch=$('#pinch-video')
+const digits=['Thumb','Index','Middle','Ring','Little']
+const fingerBars=(root)=>{
+  root.innerHTML=digits.concat('Palm').map(d=>'<div class="bar"><span>'+d+'</span><span class="track"><i></i></span><output aria-live="off"></output></div>').join('')
+  const bars=$$('.bar',root)
+  return (values,limit)=>bars.forEach((b,i)=>{
+    $('i',b).style.transform='scaleX('+clamp(values[i]/limit,0,1)+')'
+    $('output',b).value=values[i].toFixed(2)+' N'
+  })
+}
+const showPinchForce=fingerBars($('#pinch-bars'))
+transferPlayer(pinch,'pinch',n=>showPinchForce(pinchForces[Math.min(n,pinchForces.length-1)],20))
+const poseVideo=$('#pose-video')
+const posePlayer=transferPlayer(poseVideo,'pose')
 // Group equal geometries and order the recorded poses by the number of contacts.
 const {poses,clips,lab}=TGUR
 const byObject=new Map()
@@ -126,20 +227,20 @@ const contact=$('#contact')
 let groupCount=0
 const filtered=()=>ordered.filter(p=>isPair(p,+contact.value)&&(!groupCount||p.fingers===groupCount))
 let page=0, set=filtered(), pos=0
-const perPage=8, detail=$('#detail'), digits=['Thumb','Index','Middle','Ring','Little']
+const perPage=8, detail=$('#detail')
 const views=$$('[data-mode]')
 views.forEach(b=>b.onclick=()=>{
   const moving=b.dataset.mode==='motion'
   pressed(views,b)
   $('#atlas').hidden=moving
   $('#motion').hidden=!moving
-  if(moving)selectSim(activeSim,true)
+  if(moving){pinch.pause();selectSim(activeSim,true)}
   else sim.pause()
 })
 function paintGallery(){
   const start=page*perPage
   $('#grids').innerHTML=set.slice(start,start+perPage).map((g,j)=>
-    '<button data-card="'+(start+j)+'" aria-haspopup="dialog"><img loading="lazy" decoding="async" width="432" height="380" src="media/thumb/'+g.id+'.webp" alt=""><span class="row">'+g.name+'<small>'+g.fingers+' fingers</small></span></button>'
+    '<button data-card="'+(start+j)+'" aria-haspopup="dialog" aria-label="Play '+g.name+' from '+g.fingers+' fingers to USG"><span class="card-visual"><img loading="lazy" decoding="async" width="432" height="380" src="media/thumb/'+g.id+'.webp" alt=""><span class="card-play"><svg aria-hidden="true"><use href="#play"/></svg></span></span><span class="row">'+g.name+'<small>'+g.fingers+' fingers</small></span></button>'
   ).join('')
   $('#catalog-count').textContent=(start+1)+'–'+Math.min(start+perPage,set.length)+' of '+set.length+' grasps'
 }
@@ -171,6 +272,10 @@ $('#pinch-filter').onclick=()=>{
 }
 addEventListener('hashchange',()=>{
   if(location.hash==='#pinches')selectPinches()
+  if(location.hash==='#transition'){
+    if($('#atlas').hidden)views[0].click()
+    $('#transition').scrollIntoView()
+  }
 })
 $('#shuffle').onclick=()=>{
   for(let i=set.length-1;i>0;i--){
@@ -181,23 +286,33 @@ $('#shuffle').onclick=()=>{
 }
 function showPose(index){
   pos=(index+set.length)%set.length
-  const g=set[pos], img=$('#pose-image')
-  img.src='media/grasps/'+g.id+'.webp'
-  img.alt='Simulated '+g.fingers+'-finger grasp of a '+g.name.toLowerCase()
+  const g=set[pos]
+  posePlayer.reset()
+  poseVideo.poster='media/grasps/'+g.id+'.webp'
+  poseVideo.dataset.src='media/transfers/'+g.id+'.mp4'
+  poseVideo.setAttribute('aria-label',g.name+' from a '+g.fingers+'-finger grasp to USG')
   $('#pose-name').textContent=g.name
   const same=order(byObject.get(g.object_id).filter(p=>set.includes(p)))
-  $('#pose-caption').innerHTML='<b>Contacting fingers</b> &nbsp; '+g.initial.map(i=>digits[i]).join(', ')+
+  $('#pose-caption').innerHTML='<b>Initial contact</b> &nbsp; '+g.initial.map(i=>digits[i]).join(', ')+
     (same.length>1?'<div>'+same.map(p=>'<button aria-pressed="'+(g===p)+'" data-card="'+set.indexOf(p)+'">'+(same.filter(o=>o.fingers===p.fingers).length>1?p.initial.map(k=>'TIMRL'[k]).join(''):p.fingers+' fingers')+'</button>' ).join('')+'</div>':'')
   $('#pose-count').textContent=(pos+1)+' / '+set.length
   if(!detail.open)openDialog(detail)
+  posePlayer.start()
 }
+detail.onclose=()=>posePlayer.reset()
 for(const el of [$('#grids'),$('#pose-caption')]) el.onclick=e=>{
   const b=e.target.closest('[data-card]')
   if(b)showPose(+b.dataset.card)
 }
 $('.prev',detail).onclick=()=>showPose(pos-1)
 $('.next',detail).onclick=()=>showPose(pos+1)
-detail.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showPose(pos+(e.key==='ArrowLeft'?-1:1))}}
+detail.onkeydown=e=>{
+  if(e.target.matches('input'))return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    showPose(pos+(e.key==='ArrowLeft'?-1:1))
+  }
+}
 if(location.hash==='#pinches') selectPinches()
 else paintGallery()
 
@@ -205,17 +320,13 @@ else paintGallery()
 let activeSim=0
 $('#objects').innerHTML=clips.map((g,i)=>'<button data-clip="'+i+'"><img loading="lazy" src="media/sim/'+g.id+'.webp" alt=""><span>'+g.name+'</span></button>').join('')
 const picks=$$('#objects button')
-$('#sim-bars').innerHTML=digits.concat('Palm').map(d=>'<div class="bar"><span>'+d+'</span><span class="track"><i></i></span><output></output></div>').join('')
-const bars=$$('#sim-bars .bar')
+const showSimForce=fingerBars($('#sim-bars'))
 function simReadings(t){
   const g=clips[activeSim]
   const n=clamp(Math.floor(30*t+.001),0,g.forces.length-1)
   const values=g.forces[n]
   $('#sim-stage').textContent=n>=g.events.stable?'Stable for one second':n>=g.events.free?'Thumb and index free':n>=g.events.support?'Palm support established':'Shifting the grasp'
-  bars.forEach((b,i)=>{
-    $('i',b).style.transform='scaleX('+clamp(values[i]/16,0,1)+')'
-    $('output',b).textContent=values[i].toFixed(2)+' N'
-  })
+  showSimForce(values,16)
 }
 function selectSim(i,play){
   activeSim=i
@@ -398,5 +509,5 @@ const pauseOutside=new IntersectionObserver(entries=>{
 },{threshold:0})
 for(const v of [hero,method,$('#motion'),$('#lab'),pinch])pauseOutside.observe(v)
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){stopLab();[hero,method,sim,film,pinch].forEach(v=>v.pause())}
+  if(document.hidden){stopLab();[hero,method,sim,film,pinch,poseVideo].forEach(v=>v.pause())}
 })

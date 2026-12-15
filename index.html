@@ -15,11 +15,13 @@
   <link rel="stylesheet" href="fonts/inter.css">
   <link rel="stylesheet" href="site.css">
   <script src="data.js" defer></script>
+  <script src="transition.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol viewBox="0 0 24 24" id="play"><path fill="currentColor" stroke="none" d="M6 4.5q0-2 1.7-1l13 7.6q1.5.9 0 1.8l-13 7.6q-1.7 1-1.7-1Z"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 6M3 4v6h6"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
   <symbol id="enter" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
@@ -89,20 +91,22 @@
   <div class="shell">
     <div class="kicker">02 &nbsp; / &nbsp; Explore</div>
     <div class="intro"><h2>Many ways <br>to <span>start.</span></h2>
-      <p class="lede">Which fingers hold the first object? Compare measured contact patterns for the same shape, or follow the forces through eight simulated replays.</p></div>
+      <p class="lede">Pick a starting grasp and press play. Watch the object move toward the little-finger side of the palm, freeing the thumb and index finger for the next task.</p></div>
     <div class="mode-switch" aria-label="Explore views">
       <button aria-pressed="true" data-mode="atlas">Initial grasps <span>156</span></button>
       <button aria-pressed="false" data-mode="motion">Motion &amp; forces <span>8</span></button>
     </div>
     <div id="atlas">
-      <div class="pinch-focus">
-        <div><video id="pinch-video" muted playsinline preload="none" poster="media/pinch.webp" data-src="media/pinch.mp4" aria-label="Orbit around a recorded thumb and index finger pinch"></video>
-          <button id="pinch-play" class="round" aria-label="Play the orbit"><svg><use href="#play"/></svg></button>
+      <div class="pinch-focus" id="transition">
+        <div class="transfer-player">
+          <video id="pinch-video" muted playsinline preload="none" poster="media/usg.webp" data-src="media/usg.mp4" aria-label="A thumb and index pinch changes into an ulnar storage grasp"></video>
         </div>
-        <div><div class="kicker">Initial contact &nbsp; / &nbsp; Simulation</div>
-          <h3>Thumb and index.<br>Both occupied.</h3>
-          <p>In a two-finger pinch, the thumb and index finger hold the object between them. To use those fingertips again, the hand needs to move the load elsewhere.</p>
-          <button class="textbutton" id="pinch-filter">See two-finger pinches <svg><use href="#arrow"/></svg></button>
+        <div class="transfer-info">
+          <div class="kicker">Simulation &nbsp; / &nbsp; Two fingers</div>
+          <h3>From pinch to USG.</h3>
+          <p>Follow the contact forces as the middle, ring and little fingers draw the object into the palm.</p>
+          <div id="pinch-bars" aria-label="Peak contact force in newtons"></div>
+          <button class="textbutton" id="pinch-filter">Explore two-finger pinches <svg><use href="#arrow"/></svg></button>
         </div>
       </div>
       <div class="flexbar" id="pinches">
@@ -119,7 +123,7 @@
       </div>
       <div class="grasp-grid" id="grids"></div>
       <div class="atlas-footer"><p id="catalog-count" aria-live="polite"></p><div class="arrows"><button class="round prev" aria-label="Previous grasps"><svg><use href="#arrow"/></svg></button><button class="round next" aria-label="Next grasps"><svg><use href="#arrow"/></svg></button></div></div>
-      <details><summary>Where do the starting grasps come from?</summary><p>A separate simulation study generated 72,978 verified starting states from 1,620 grasp templates across 180 objects. These 156 selected examples cover all 23 observed finger contact patterns. The selector requires both named fingers to touch the object. Choose two fingers to isolate their pinch, or include more fingers to compare grasps. Contact must exceed 0.03 N during verification. The count excludes the palm. The benchmark results below use the paper’s original evaluation sets.</p></details>
+      <details><summary>How were these replays made?</summary><p>A separate simulation study generated 72,978 verified starting states from 1,620 grasp templates across 180 objects. Each replay starts from the pictured grasp and ends after one second of stable ulnar storage. The gallery shows 156 successful replays on 101 objects, covering 23 finger contact patterns. We used multiple policy checkpoints and goals to find successful transfers. Playback starts at half speed. The selector requires both named fingers to touch the object. Choose two fingers to isolate their pinch, or include more fingers to compare grasps. Contact must exceed 0.03 N during verification. The count excludes the palm. The bars show peak simulated forces at each step, using the first measured sample for the initial pose. These examples are separate from the paper’s evaluation sets.</p></details>
     </div>
     <div id="motion" hidden>
       <div class="sim-layout">
@@ -192,7 +196,21 @@
 <dialog id="project" class="night" aria-labelledby="film-title"><div class="dialog-head"><h3 id="film-title">T-GUR</h3><a class="inline" href="media/tgur.mp4" download="T-GUR-1080p.mp4">Download 1080p <svg><use href="#down"/></svg></a><button class="round close" aria-label="Close film"><svg><use href="#close"/></svg></button></div><video id="movie" controls playsinline preload="none" poster="media/cover.jpg"></video></dialog>
 <dialog id="detail" aria-labelledby="pose-name">
   <div class="dialog-head"><h3 id="pose-name"></h3><button class="round close" aria-label="Close grasp"><svg><use href="#close"/></svg></button></div>
-  <img id="pose-image" alt="Grasp in simulation"><div id="pose-caption"></div><div class="flexbar"><button class="round prev" aria-label="Previous grasp"><svg><use href="#arrow"/></svg></button><span class="mono" id="pose-count"></span><button class="round next" aria-label="Next grasp"><svg><use href="#arrow"/></svg></button></div>
+  <div class="transfer-player">
+    <video id="pose-video" muted playsinline preload="none" aria-label="Grasp transition in simulation"></video>
+  </div>
+  <div id="pose-caption"></div><div class="flexbar"><button class="round prev" aria-label="Previous grasp"><svg><use href="#arrow"/></svg></button><span class="mono" id="pose-count"></span><button class="round next" aria-label="Next grasp"><svg><use href="#arrow"/></svg></button></div>
 </dialog>
+<template id="transfer-ui">
+  <div class="transfer-controls">
+    <button class="transfer-toggle"><svg aria-hidden="true"><use href="#play"/></svg><span>Play</span></button>
+    <div class="transfer-timeline">
+      <input type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub from initial grasp to USG">
+      <div><button data-seek="0">Initial grasp</button><button data-seek="1">USG</button></div>
+    </div>
+    <button class="transfer-speed" aria-label="Change playback speed">0.5×</button>
+  </div>
+  <p class="playback-error" role="status" hidden>Couldn’t load the replay. Press play to retry.</p>
+</template>
 </body>
 </html>
