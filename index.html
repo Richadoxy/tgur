@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f3f5f8">
   <meta property="og:title" content="T-GUR · One hand, two objects">
   <meta property="og:description" content="A robot hand shifts one object into its palm to make room for another. Watch the film and explore the recorded contact forces.">
-  <meta property="og:image" content="https://richadoxy.github.io/tgur/media/cover.jpg">
+  <meta property="og:image" content="https://richadoxy.github.io/tgur/media/cover.jpg?v=revo3">
   <meta property="og:url" content="https://richadoxy.github.io/tgur/">
   <meta property="og:type" content="website">
   <link rel="icon" href="mark.svg">
@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="site.css">
   <script src="data.js" defer></script>
   <script src="transition.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=revo3" defer></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -51,12 +51,12 @@
        <li>Lixin Xu<sup>1,2</sup></li><li>Jiaju Yin<sup>1,2</sup></li><li>Renjing Xu<sup>1,†</sup></li>
       </ul>
       <div class="credits"><p><sup>1</sup> HKUST-GZ &nbsp; <sup>2</sup> BrainCo</p><p>* Equal contribution &nbsp; † Corresponding author</p></div>
-      <div class="actions"><a href="media/tgur-720.mp4" class="pill" id="film-open" aria-haspopup="dialog"><svg><use href="#play"/></svg> Watch film <small>1:48</small></a>
+      <div class="actions"><a href="media/tgur-720.mp4?v=revo3" class="pill" id="film-open" aria-haspopup="dialog"><svg><use href="#play"/></svg> Watch film <small>1:48</small></a>
         <span class="forthcoming">arXiv &amp; code <span>coming soon</span></span></div>
     </div>
     <figure class="hero-visual">
       <div class="stage">
-        <video id="hero-video" muted playsinline preload="none" poster="media/grasp.webp" data-src="media/grasp.mp4" aria-label="A simulated hand shifts a gold block into its palm and frees the thumb and index finger"></video>
+        <video id="hero-video" muted playsinline preload="none" poster="media/grasp.webp?v=revo3" data-src="media/grasp.mp4?v=revo3" aria-label="A simulated hand shifts a gold block into its palm and frees the thumb and index finger"></video>
       </div>
       <figcaption class="hero-control">
         <button id="hero-play" aria-label="Play grasp transition" class="round"><svg><use href="#play"/></svg></button>
@@ -74,7 +74,7 @@
         <button class="textbutton" id="abstract-open" aria-haspopup="dialog">Read abstract <svg><use href="#arrow"/></svg></button></div>
     </div>
     <div class="method-player">
-      <video id="method-video" data-src="media/method.mp4" poster="media/method.webp" controls muted playsinline preload="none" aria-label="A 36-second silent explanation of T-GUR"></video>
+      <video id="method-video" data-src="media/method.mp4?v=revo3" poster="media/method.webp?v=revo3" controls muted playsinline preload="none" aria-label="A 36-second silent explanation of T-GUR"></video>
       <div id="chapters" class="chapters" aria-label="Method video chapters">
         <button data-at="0" aria-pressed="true"><time>00:00</time>Shift the grasp</button>
         <button data-at="7.2"><time>00:07</time>Sense contact</button>
@@ -84,7 +84,7 @@
       </div>
     </div>
     <div class="note-row"><p id="method-note">The ulnar side is the little-finger side of the hand. In an Ulnar Storage Grasp (USG), three fingers press the object into this part of the palm.</p>
-      <a href="media/method.mp4" class="inline" download="T-GUR-Method.mp4">Method video <svg><use href="#down"/></svg></a></div>
+      <a href="media/method.mp4?v=revo3" class="inline" download="T-GUR-Method.mp4">Method video <svg><use href="#down"/></svg></a></div>
   </div>
 </section>
 <section class="part" id="explore">
@@ -99,7 +99,7 @@
     <div id="atlas">
       <div class="pinch-focus" id="transition">
         <div class="transfer-player">
-          <video id="pinch-video" muted playsinline preload="none" poster="media/usg.webp" data-src="media/usg.mp4" aria-label="A thumb and index pinch changes into an ulnar storage grasp"></video>
+          <video id="pinch-video" muted playsinline preload="none" poster="media/usg.webp?v=revo3" data-src="media/usg.mp4?v=revo3" aria-label="A thumb and index pinch changes into an ulnar storage grasp"></video>
         </div>
         <div class="transfer-info">
           <div class="kicker">Simulation &nbsp; / &nbsp; Two fingers</div>
@@ -127,7 +127,7 @@
     </div>
     <div id="motion" hidden>
       <div class="sim-layout">
-        <div><video id="sim" muted playsinline controls preload="none" poster="media/sim/01.webp" aria-label="Reconfiguration in simulation at half speed"></video></div>
+        <div><video id="sim" muted playsinline controls preload="none" poster="media/sim/01.webp?v=revo3" aria-label="Reconfiguration in simulation at half speed"></video></div>
         <div class="sim-info"><div class="flexbar"><h3 id="sim-name">Block</h3><span class="mono">0.5× SPEED</span></div>
           <p id="sim-stage" class="subtle"></p><div id="sim-bars"></div><p class="footnote">Peak simulated contact force at each control step, in newtons.</p>
         </div>
@@ -186,14 +186,14 @@
   </div>
 </section>
 </main>
-<footer><div class="shell"><a href="#home" class="wordmark">T-<span>GUR</span></a><a href="tgur.pdf" target="_blank" rel="noopener">Read paper</a><a href="media/tgur.mp4" download="T-GUR-1080p.mp4">Download film</a><a href="#home">Back to top ↑</a></div></footer>
+<footer><div class="shell"><a href="#home" class="wordmark">T-<span>GUR</span></a><a href="tgur.pdf" target="_blank" rel="noopener">Read paper</a><a href="media/tgur.mp4?v=revo3" download="T-GUR-1080p.mp4">Download film</a><a href="#home">Back to top ↑</a></div></footer>
 <dialog id="abstract" aria-labelledby="abstract-title"><div class="dialog-head"><h3 id="abstract-title">Abstract</h3><button class="round close" aria-label="Close abstract"><svg><use href="#close"/></svg></button></div>
   <article><p>Everyday tasks often call for a second grasp while the first object is still in hand. We define the Ulnar Storage Grasp (USG) as a configuration in which the middle, ring and little fingers hold the first object against the palm, leaving the thumb and index finger free.</p>
     <p>T-GUR uses whole-hand touch to learn this transition from diverse initial grasps. We pretrain a teacher on 1,620 grasps across 180 objects and fine-tune it separately for book extraction and apple placement. For each task, a single student policy controls reconfiguration and the next action using RGB-D, touch, joint and action history, and a shape prior for the retained object.</p>
     <p>In simulation, the reconfiguration-only student forms a stable USG on 645 of 760 held-out starts. In separate task evaluations, students trained with touch complete 60.0% of book extractions and 50.5% of apple placements, compared with 21.0% and 4.5% without touch. The hardware demonstrations show book retrieval and apple lifting while retaining the first object.</p>
     <a class="inline" href="tgur.pdf" target="_blank" rel="noopener">Read the paper <svg><use href="#enter"/></svg></a></article>
 </dialog>
-<dialog id="project" class="night" aria-labelledby="film-title"><div class="dialog-head"><h3 id="film-title">T-GUR</h3><a class="inline" href="media/tgur.mp4" download="T-GUR-1080p.mp4">Download 1080p <svg><use href="#down"/></svg></a><button class="round close" aria-label="Close film"><svg><use href="#close"/></svg></button></div><video id="movie" controls playsinline preload="none" poster="media/cover.jpg"></video></dialog>
+<dialog id="project" class="night" aria-labelledby="film-title"><div class="dialog-head"><h3 id="film-title">T-GUR</h3><a class="inline" href="media/tgur.mp4?v=revo3" download="T-GUR-1080p.mp4">Download 1080p <svg><use href="#down"/></svg></a><button class="round close" aria-label="Close film"><svg><use href="#close"/></svg></button></div><video id="movie" controls playsinline preload="none" poster="media/cover.jpg?v=revo3"></video></dialog>
 <dialog id="detail" aria-labelledby="pose-name">
   <div class="dialog-head"><h3 id="pose-name"></h3><button class="round close" aria-label="Close grasp"><svg><use href="#close"/></svg></button></div>
   <div class="transfer-player">

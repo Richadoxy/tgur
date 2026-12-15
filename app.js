@@ -9,6 +9,9 @@ const icon = (button,id,label)=>{
 }
 const pressed = (all,target)=>all.forEach(x=>x.setAttribute('aria-pressed',x===target))
 const safePlay = el=>el.play().catch(()=>{})
+// Keep lazy-loaded simulation media on the same revision as this script.
+const mediaRevision = new URL(document.currentScript.src).search
+const replayAsset = (folder,id,ext)=>`media/${folder}/${id}.${ext}${mediaRevision}`
 
 const nav=$('#nav'), menu=$('.hamburger')
 function showMenu(open){
@@ -240,7 +243,7 @@ views.forEach(b=>b.onclick=()=>{
 function paintGallery(){
   const start=page*perPage
   $('#grids').innerHTML=set.slice(start,start+perPage).map((g,j)=>
-    '<button data-card="'+(start+j)+'" aria-haspopup="dialog" aria-label="Play '+g.name+' from '+g.fingers+' fingers to USG"><span class="card-visual"><img loading="lazy" decoding="async" width="432" height="380" src="media/thumb/'+g.id+'.webp" alt=""><span class="card-play"><svg aria-hidden="true"><use href="#play"/></svg></span></span><span class="row">'+g.name+'<small>'+g.fingers+' fingers</small></span></button>'
+    '<button data-card="'+(start+j)+'" aria-haspopup="dialog" aria-label="Play '+g.name+' from '+g.fingers+' fingers to USG"><span class="card-visual"><img loading="lazy" decoding="async" width="432" height="380" src="'+replayAsset('thumb',g.id,'webp')+'" alt=""><span class="card-play"><svg aria-hidden="true"><use href="#play"/></svg></span></span><span class="row">'+g.name+'<small>'+g.fingers+' fingers</small></span></button>'
   ).join('')
   $('#catalog-count').textContent=(start+1)+'–'+Math.min(start+perPage,set.length)+' of '+set.length+' grasps'
 }
@@ -288,8 +291,8 @@ function showPose(index){
   pos=(index+set.length)%set.length
   const g=set[pos]
   posePlayer.reset()
-  poseVideo.poster='media/grasps/'+g.id+'.webp'
-  poseVideo.dataset.src='media/transfers/'+g.id+'.mp4'
+  poseVideo.poster=replayAsset('grasps',g.id,'webp')
+  poseVideo.dataset.src=replayAsset('transfers',g.id,'mp4')
   poseVideo.setAttribute('aria-label',g.name+' from a '+g.fingers+'-finger grasp to USG')
   $('#pose-name').textContent=g.name
   const same=order(byObject.get(g.object_id).filter(p=>set.includes(p)))
@@ -318,7 +321,7 @@ else paintGallery()
 
 // Simulated peaks are kept separate from the sensor sums on the real hand.
 let activeSim=0
-$('#objects').innerHTML=clips.map((g,i)=>'<button data-clip="'+i+'"><img loading="lazy" src="media/sim/'+g.id+'.webp" alt=""><span>'+g.name+'</span></button>').join('')
+$('#objects').innerHTML=clips.map((g,i)=>'<button data-clip="'+i+'"><img loading="lazy" src="'+replayAsset('sim',g.id,'webp')+'" alt=""><span>'+g.name+'</span></button>').join('')
 const picks=$$('#objects button')
 const showSimForce=fingerBars($('#sim-bars'))
 function simReadings(t){
@@ -332,8 +335,8 @@ function selectSim(i,play){
   activeSim=i
   const g=clips[i]
   sim.pause()
-  sim.poster='media/sim/'+g.id+'.webp'
-  sim.src='media/sim/'+g.id+'.mp4'
+  sim.poster=replayAsset('sim',g.id,'webp')
+  sim.src=replayAsset('sim',g.id,'mp4')
   $('#sim-name').textContent=g.name
   pressed(picks,picks[i])
   simReadings(0)
